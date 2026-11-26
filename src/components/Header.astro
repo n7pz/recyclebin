@@ -11,7 +11,7 @@ import HeaderLink from './HeaderLink.astro';
 			<HeaderLink href={`/recyclebin/blog`}>Blog</HeaderLink>
 		</div>
 		<div class="social-links">
-			<b>Nico's Recycle Bin</b>
+			<span class="headertitle">Nico's Recycle Bin</span>
 		</div>
 	</nav>
 </header>
@@ -19,7 +19,7 @@ import HeaderLink from './HeaderLink.astro';
 	header {
 		margin: 0;
 		padding: 0 1em;
-		background: rgb(30,30,27);
+		background: var(--surface);
 		box-shadow: 0 2px 8px rgba(var(--black), 5%);
 	}
 	h2 {
@@ -49,6 +49,11 @@ import HeaderLink from './HeaderLink.astro';
 	.social-links,
 	.social-links a {
 		display: flex;
+	}
+
+	span.headertitle{
+		color: var(--accent);
+		font-weight: bold;
 	}
 	@media (max-width: 720px) {
 		.social-links {

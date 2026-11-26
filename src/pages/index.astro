@@ -6,6 +6,7 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 import { getEntry } from 'astro:content';
 import { getCollection } from 'astro:content';
 import FormattedDate from '../components/FormattedDate.astro';
+import { Image } from 'astro:assets'; // thumbnails
 
 const posts = await getCollection('blog');
 
@@ -17,7 +18,7 @@ const latestPosts = posts
     .sort(
         (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
     )
-    .slice(0, 3);
+    .slice(0, 4);
 ---
 
 <!doctype html>
@@ -28,7 +29,7 @@ const latestPosts = posts
 	<body>
 		<Header />
 		<section class="intro">
-			<img class="bg" src={`${import.meta.env.BASE_URL}/slideshow/beam1.png`} alt="">
+			<img class="bg" src={`${import.meta.env.BASE_URL}/slideshow/cc.png`} alt="Banner">
 			<div class="intro-content">
 				<h1>{SITE_TITLE}</h1>
 				<a href="https://github.com/n7pz"> <img class="pfp" src="https://avatars.githubusercontent.com/u/256556664"> </a>
@@ -40,15 +41,22 @@ const latestPosts = posts
 
 			<section class="pinned"> <!-- section for PINNED posts -->
 				<h2>Pinned posts</h2>
-				
+
 				{pinnedPosts.map((post) => (
-					<article>
-						<h3>
-							<a href={`${import.meta.env.BASE_URL}/blog/${post.id}/`}>
-								{post.data.title}
-							</a>
-						</h3>
-						<p>{post.data.description}</p>
+					<article class="card">
+						<!-- only applies thumbnail if the img is in the frontmatter -->
+						{post.data.heroImage && (
+							<Image class="card-img" src={post.data.heroImage} width={480} height={240} alt="" />
+						)}
+						<div class="card-body">
+							<h3 class="card-title">
+								<a href={`${import.meta.env.BASE_URL}/blog/${post.id}/`}>
+									{post.data.title}
+								</a>
+							</h3>
+							<p class="card-desc">{post.data.description}</p>
+							<p class="card-date"><FormattedDate date={post.data.pubDate} /></p>
+						</div>
 					</article>
 				))}
 			</section>
@@ -57,18 +65,21 @@ const latestPosts = posts
 				<h2>Latest posts</h2>
 
 				{latestPosts.map((post) => (
-					<article>
-						<h3>
-							<a href={`${import.meta.env.BASE_URL}/blog/${post.id}/`}>
-								{post.data.title.length > 45
-									? post.data.title.slice(0,45) + '...'
-									: post.data.title}
-							</a>
-						</h3>
-						<p>{post.data.description}</p>
-						<p class="date">
-							<FormattedDate date={post.data.pubDate} />
-							</p>
+					<article class="card">
+						{post.data.heroImage && (
+							<Image class="card-img" src={post.data.heroImage} width={480} height={240} alt="" />
+						)}
+						<div class="card-body">
+							<h3 class="card-title">
+								<a href={`${import.meta.env.BASE_URL}/blog/${post.id}/`}>
+									{post.data.title.length > 45
+										? post.data.title.slice(0,45) + '...'
+										: post.data.title}
+								</a>
+							</h3>
+							<p class="card-desc">{post.data.description}</p>
+							<p class="card-date"><FormattedDate date={post.data.pubDate} /></p>
+						</div>
 					</article>
 				))}
 			</section>
@@ -80,7 +91,7 @@ const latestPosts = posts
 	.intro {
     position: relative;
     width: 100%;
-    height: 85vh;
+    min-height: 85vh;
     overflow: hidden;
 }
 
@@ -96,24 +107,24 @@ const latestPosts = posts
 .intro-content {
     position: relative;
     z-index: 1;
-    height: 100%;
+    min-height: 85vh;
 
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-	transform: translateY(-50px);
 }
 
 .intro-content h1{
 	font-size: 90px;
+	text-align: center;
 }
 
 .pfp{
 	width:222px;
 	height:222px;
 	border-radius: 50%;
-	border: 3px solid var(--accent);
+	border: 3px solid #2D67CC;
 }
 
 .intro-description{
@@ -121,61 +132,134 @@ const latestPosts = posts
 	text-align: center;
 }
 
-.pinned h2, .latest h2{
-	color: var(--textbright);
-	margin-bottom: 1rem;
-	text-align: center;
-	border-bottom: 1px solid var(--textbright);
-	width: 100%;
+/*pinned + latest posts sections */
 
-}
+/* h2 to fill upper part */
 .pinned, .latest{
-	margin-top: 0.2rem;
+	display: grid;
+	grid-template-columns: repeat(4, 1fr);  /* 4 CARDS PER ROW */
+	gap: 1.5rem;
+	width: 100%;
+	max-width: 1600px;
 	margin-inline: auto;
 }
-.pinned h3, .latest h3{
-	margin: 0;
-	padding-top: 1rem;
-}
-.pinned p, .latest p, .date{
-	margin-top: 0.02rem;
-	margin-bottom: 0.02rem;
-}
-
-
-.latest{
-	margin-top: 10rem;
-	display: grid;
-	grid-template-columns: repeat(3,1fr);
-	gap:1rem;
-	width: 100%;
-	max-width: 1600px;
-}
-.latest h2{
-	grid-column: 1 / -1;
-	text-align: center;
-}
-
 .pinned{
-	margin-top: 0.2rem;
-	display: grid;
-	grid-template-columns: repeat(3,1fr);
-	gap:1rem;
+	grid-template-columns: repeat(2, 1fr);  /* pinned gets 2 wider cards */
+}
+.latest{
+	margin-top: 4rem;
+}
+
+/*section titles are now displaced more to the left */
+.pinned h2, .latest h2{
+	grid-column: 1 / -1;          /* uses the entire column */
+	font-size: 1.6em;
+	color: var(--textbright);
+	text-align: left;
+	margin: 0;
+	padding-bottom: 0.5rem;
+	border-bottom: 1px solid var(--surface);
+}
+
+/* cards */
+
+.card{
+	position: relative;           /* for href */
+	display: flex;
+	flex-direction: column;       /* image up and text down */
+	background: var(--surface);
+	border: 1px solid var(--surface);
+	border-radius: 12px;
+	overflow: hidden;             /* border smoothing */
+	transition: border-color 0.2s ease, transform 0.2s ease;
+}
+.card:hover{
+	border-color: var(--accent);
+	transform: translateY(-3px);  /* se eleva un poco */
+}
+
+/* upper lavender line */
+.pinned .card{
+	border-top: 3px solid var(--accent);
+}
+
+/* img */
+.card-img{
+	display: block;
 	width: 100%;
-	max-width: 1600px;
+	height: auto;
+	aspect-ratio: 2 / 1;
+	object-fit: cover;
+	border-radius: 0;             /* neglects global radius */
 }
-.pinned h2 {
-	grid-column: 1 / -1;
+
+/* text field w/ flex */
+.card-body{
+	display: flex;
+	flex-direction: column;
+	flex: 1;                      /* to use the remaining space */
+	gap: 0.4rem;
+	padding: 1rem 1.25rem 1.25rem;
 }
+
+.card-title{
+	font-size: 1.2em;
+	line-height: 1.25;
+	margin: 0;
+	padding: 0;
+}
+.card-title a{
+	color: var(--titletext);
+	text-decoration: none;
+}
+/* Truco: el ::after del enlace se estira sobre toda la tarjeta,
+   así se puede hacer clic en cualquier parte de ella */
+.card-title a::after{
+	content: "";
+	position: absolute;
+	inset: 0;
+}
+.card:hover .card-title a{
+	color: var(--accent-hover);
+}
+
+.card-desc{
+	font-size: 0.85em;
+	line-height: 1.5;
+	color: var(--textmuted);
+	margin: 0;
+}
+
+.card-date{
+	margin: auto 0 0;             /* margin-top: auto means it sticks down */
+	padding-top: 0.5rem;
+	font-size: 0.8em;
+}
+
 h1{
 	margin-bottom: -0.5rem;
 }
 
+/* RESPONSIVE */
+
+/* move to 2 columns in tablet */
+@media (max-width: 1000px) {
+	.latest{
+		grid-template-columns: repeat(2, 1fr);
+	}
+}
+
+/* 1 column for phone */
 @media (max-width: 600px) {
 	.intro {
 		height: auto;
 		min-height: 100vh;
 	}
+
+	.latest, .pinned{
+		grid-template-columns: 1fr;
+	}
+
 }
 
 /*animations*/

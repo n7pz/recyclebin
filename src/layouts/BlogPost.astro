@@ -30,11 +30,11 @@ const { title, description, pubDate, updatedDate, heroImage } = Astro.props;
 				/* box-shadow: var(--box-shadow); */
 			}
 			.prose {
-				width: 950px;
-				max-width: calc(100% - 2em);
+				max-width: 75ch;
 				margin: auto;
 				padding: 1em;
-				color: rgb(var(--maintext));
+				color: var(--maintext);
+				box-sizing: border-box;
 			}
 			.title {
 				margin-bottom: 1em;
