@@ -26,7 +26,7 @@ It stays cheap through heavy reuse rather than clever engine features.  The whol
 
 <figure align="center"><img src="/recyclebin/images/referencemedia/ff51.png"></figure>
 
-###### p.d - the map pictures that show up with shadowing on its are because i ported the map to beamng =)
+###### p.d - the map pictures that show up with shadowing on are because i ported the map to beamng =)
 
 A 3.6 km camera far plane and exponential fog hide the rest of the map. Each of the ten levels switches on only the buildings along its own route, and the final vault level switches on the whole city.
 
